@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Perfect Day | Neon Glow Arcade</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at top, #240b36, #0c0824, #050510);
+      color: #ffffff;
+      padding: 20px;
+      overflow-x: hidden;
+    }
+
+    /* Floating Neon Glow Backdrop */
+    .glow-blob {
+      position: fixed;
+      width: 450px;
+      height: 450px;
+      border-radius: 50%;
+      filter: blur(120px);
+      opacity: 0.25;
+      z-index: 0;
+      pointer-events: none;
+      animation: pulseGlow 8s infinite alternate ease-in-out;
+    }
+
+    .blob-pink {
+      top: -50px;
+      left: -50px;
+      background: #ff007f;
+    }
+
+    .blob-cyan {
+      bottom: -50px;
+      right: -50px;
+      background: #00f0ff;
+    }
+
+    @keyframes pulseGlow {
+      0% { transform: scale(1) translate(0, 0); }
+      100% { transform: scale(1.15) translate(30px, -20px); }
+    }
+
+    /* Glassmorphism Card Container */
+    .container {
+      position: relative;
+      z-index: 1;
+      background: rgba(18, 16, 38, 0.75);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 28px;
+      padding: 35px 25px;
+      max-width: 860px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 0 50px rgba(0, 0, 0, 0.8), inset 0 0 20px rgba(255, 255, 255, 0.05);
+    }
+
+    .page {
+      display: none;
+      animation: fadeIn 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Hero / Landing Page */
+    .landing-badge {
+      display: inline-block;
+      padding: 6px 16px;
+      background: rgba(0, 240, 255, 0.12);
+      border: 1px solid rgba(0, 240, 255, 0.4);
+      border-radius: 20px;
+      color: #00f0ff;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+
+    .landing-title {
+      font-size: 3.6rem;
+      font-weight: 900;
+      letter-spacing: -1px;
+      background: linear-gradient(135deg, #ffe600, #ff007f);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 20px rgba(255, 0, 127, 0.4));
+      margin-bottom: 8px;
+    }
+
+    .landing-subtitle {
+      font-size: 2rem;
+      color: #00f0ff;
+      text-transform: uppercase;
+      letter-spacing: 6px;
+      font-weight: 800;
+      text-shadow: 0 0 20px rgba(0, 240, 255, 0.6);
+      margin-bottom: 35px;
+    }
+
+    .start-btn {
+      background: linear-gradient(135deg, #ff007f, #7928ca);
+      color: #ffffff;
+      border: none;
+      padding: 20px 50px;
+      font-size: 1.3rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 0 30px rgba(255, 0, 127, 0.6);
+      transition: all 0.25s ease;
+    }
+
+    .start-btn:hover {
+      transform: scale(1.08) translateY(-2px);
+      box-shadow: 0 0 45px rgba(255, 0, 127, 0.9);
+    }
+
+    /* Tabs Bar */
+    .nav-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #e0e0e0;
+      padding: 9px 15px;
+      border-radius: 14px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active, .tab-btn:hover {
+      background: #ffe600;
+      color: #100b20;
+      border-color: #ffe600;
+      box-shadow: 0 0 16px rgba(255, 230, 0, 0.6);
+    }
+
+    .game-panel {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .game-panel.active {
+      display: block;
+    }
+
+    .game-box {
+      margin: 15px auto;
+      padding: 22px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Rock Paper Scissors */
+    .rps-choices {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin: 20px 0;
+    }
+
+    .rps-btn {
+      font-size: 2.8rem;
+      background: rgba(255, 255, 255, 0.07);
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      border-radius: 20px;
+      padding: 14px 22px;
+      cursor: pointer;
+      transition: transform 0.2s, background 0.2s;
+    }
+
+    .rps-btn:hover {
+      transform: scale(1.15) translateY(-3px);
+      background: rgba(255, 255, 255, 0.2);
+      border-color: #00f0ff;
+    }
+
+    /* Math Duel */
+    .math-question {
+      font-size: 2.4rem;
+      font-weight: 900;
+      color: #00f0ff;
+      margin-bottom: 15px;
+      text-shadow: 0 0 15px rgba(0, 240, 255, 0.5);
+    }
+
+    .math-options {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      max-width: 320px;
+      margin: 0 auto;
+    }
+
+    .math-opt-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #fff;
+      font-size: 1.4rem;
+      font-weight: bold;
+      padding: 14px;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: transform 0.15s, background 0.15s;
+    }
+
+    .math-opt-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .math-opt-btn:active {
+      transform: scale(0.94);
+    }
+
+    /* Memory Colors */
+    .simon-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 110px);
+      gap: 14px;
+      justify-content: center;
+      margin: 15px auto;
+    }
+
+    .simon-pad {
+      width: 110px;
+      height: 110px;
+      border-radius: 22px;
+      cursor: pointer;
+      opacity: 0.5;
+      transition: opacity 0.15s, transform 0.15s;
+      border: 2px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .simon-pad.active {
+      opacity: 1;
+      transform: scale(1.08);
+      filter: brightness(1.5) drop-shadow(0 0 15px currentColor);
+    }
+
+    #pad-0 { background: #ff1744; color: #ff1744; }
+    #pad-1 { background: #00e676; color: #00e676; }
+    #pad-2 { background: #2979ff; color: #2979ff; }
+    #pad-3 { background: #ffd600; color: #ffd600; }
+
+    /* Whack-A-Mole */
+    .mole-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      max-width: 360px;
+      margin: 15px auto;
+    }
+
+    .mole-hole {
+      height: 90px;
+      background: #25163a;
+      border: 3px solid #633994;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.4rem;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.1s;
+    }
+
+    .mole-hole:active {
+      transform: scale(0.92);
+    }
+
+    /* Reflex Test */
+    .reaction-target {
+      width: 100%;
+      height: 140px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      font-weight: 800;
+      cursor: pointer;
+      background: #d32f2f;
+      user-select: none;
+      box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Soundboard */
+    .sound-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      gap: 12px;
+      margin-top: 15px;
+    }
+
+    .sound-btn {
+      background: linear-gradient(135deg, #ff007f, #7928ca);
+      border: none;
+      color: #fff;
+      padding: 16px 6px;
+      border-radius: 16px;
+      font-size: 0.95rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.15s, filter 0.15s;
+    }
+
+    .sound-btn:hover {
+      filter: brightness(1.2);
+    }
+
+    .sound-btn:active {
+      transform: scale(0.92);
+    }
+
+    /* Magic 8-Ball */
+    .magic-ball {
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #424242, #0a0a0a);
+      border: 3px solid #666;
+      margin: 15px auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #00f0ff;
+      font-weight: 800;
+      font-size: 1.1rem;
+      text-align: center;
+      padding: 14px;
+      cursor: pointer;
+      user-select: none;
+      box-shadow: 0 0 30px rgba(0, 0, 0, 0.9);
+    }
+
+    /* Bubble Wrap */
+    .bubble-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px;
+      max-width: 320px;
+      margin: 15px auto;
+    }
+
+    .bubble {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.6), rgba(255, 0, 127, 0.6));
+      border: 2px solid rgba(255, 255, 255, 0.6);
+      cursor: pointer;
+    }
+
+    .bubble.popped {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: rgba(255, 255, 255, 0.1);
+      transform: scale(0.7);
+    }
+
+    /* Page 3: Victory / Ending Page */
+    .victory-badge {
+      font-size: 4rem;
+      margin-bottom: 12px;
+      animation: bounce 1.5s infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .stats-card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 18px;
+      padding: 20px;
+      margin: 25px auto;
+      max-width: 420px;
+      text-align: left;
+    }
+
+    .stats-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 1.05rem;
+    }
+
+    .stats-row:last-child {
+      border-bottom: none;
+    }
+
+    .action-btn {
+      background: #00f0ff;
+      color: #0a071b;
+      border: none;
+      padding: 13px 28px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      border-radius: 30px;
+      cursor: pointer;
+      box-shadow: 0 0 20px rgba(0, 240, 255, 0.5);
+      transition: transform 0.2s;
+    }
+
+    .action-btn:hover {
+      transform: scale(1.06);
+    }
+
+    .nav-footer-btn {
+      margin: 15px 8px 0 8px;
+      background: transparent;
+      border: none;
+      color: #90a4ae;
+      font-size: 0.95rem;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .nav-footer-btn:hover {
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="glow-blob blob-pink"></div>
+  <div class="glow-blob blob-cyan"></div>
+
+  <div class="container">
+    <div id="landingPage" class="page active">
+      <div class="landing-badge">Arcade Edition</div>
+      <h1 class="landing-title">The Perfect Day</h1>
+      <div class="landing-subtitle">Arcade</div>
+      <button class="start-btn" onclick="goToPage('arcadePage')">🚀 Start Adventure</button>
+    </div>
+
+    <div id="arcadePage" class="page">
+      <h1 style="color: #ffe600; font-size: 2.2rem; margin-bottom: 4px;">⚡ Mega Arcade</h1>
+      <p style="color: #b0bec5; font-size: 0.95rem; margin-bottom: 20px;">Pick a mini-game to get started!</p>
+
+      <div class="nav-tabs">
+        <button class="tab-btn active" onclick="switchTab(event, 'rpsTab')">✊ RPS Showdown</button>
+        <button class="tab-btn" onclick="switchTab(event, 'mathTab')">⚡ Math Duel</button>
+        <button class="tab-btn" onclick="switchTab(event, 'simonTab')">🧠 Memory Echo</button>
+        <button class="tab-btn" onclick="switchTab(event, 'moleTab')">🐹 Whack-A-Mole</button>
+        <button class="tab-btn" onclick="switchTab(event, 'reactionTab')">⚡ Reflex Test</button>
+        <button class="tab-btn" onclick="switchTab(event, 'ballTab')">🎱 Magic 8-Ball</button>
+        <button class="tab-btn" onclick="switchTab(event, 'bubbleTab')">🫧 Bubble Wrap</button>
+        <button class="tab-btn" onclick="switchTab(event, 'soundTab')">🎵 Soundboard</button>
+      </div>
+
+      <div id="rpsTab" class="game-panel active">
+        <p>Pick your move against the bot:</p>
+        <div class="rps-choices">
+          <button class="rps-btn" onclick="playRPS('rock')">🪨</button>
+          <button class="rps-btn" onclick="playRPS('paper')">📄</button>
+          <button class="rps-btn" onclick="playRPS('scissors')">✂️</button>
+        </div>
+        <div class="game-box">
+          <div style="font-size: 1.3rem; font-weight: bold; color: #00f0ff;" id="rpsStatus">Choose your weapon!</div>
+          <div style="margin-top: 8px; color: #ffe600;" id="rpsScore">Wins: 0 | Losses: 0 | Ties: 0</div>
+        </div>
+      </div>
+
+      <div id="mathTab" class="game-panel">
+        <p>Solve arithmetic equations fast before time runs out!</p>
+        <div style="font-weight: bold; color: #ffe600; margin-bottom: 8px;" id="mathStatus">Score: 0 | Time: 15s</div>
+        <div class="game-box">
+          <div class="math-question" id="mathProblem">Click Start!</div>
+          <div class="math-options" id="mathOpts" style="display: none;"></div>
+          <button class="action-btn" id="startMathBtn" onclick="startMathGame()">Start Blitz</button>
+        </div>
+      </div>
+
+      <div id="simonTab" class="game-panel">
+        <p>Remember and repeat the flashing sequence:</p>
+        <div style="font-weight: bold; color: #ffe600; margin-bottom: 8px;" id="simonStatus">Score: 0</div>
+        <div class="simon-grid">
+          <div class="simon-pad" id="pad-0" onclick="handleSimonClick(0)"></div>
+          <div class="simon-pad" id="pad-1" onclick="handleSimonClick(1)"></div>
+          <div class="simon-pad" id="pad-2" onclick="handleSimonClick(2)"></div>
+          <div class="simon-pad" id="pad-3" onclick="handleSimonClick(3)"></div>
+        </div>
+        <button class="action-btn" id="startSimonBtn" onclick="startSimonGame()" style="margin-top: 10px;">Start Memory</button>
+      </div>
+
+      <div id="moleTab" class="game-panel">
+        <p>Whack as many targets as you can in 10 seconds!</p>
+        <div style="font-weight: bold; color: #ffe600; margin-bottom: 8px;" id="moleStatus">Score: 0 | Time: 10s</div>
+        <div class="mole-grid">
+          <div class="mole-hole" onclick="whack(0)">🕳️</div>
+          <div class="mole-hole" onclick="whack(1)">🕳️</div>
+          <div class="mole-hole" onclick="whack(2)">🕳️</div>
+          <div class="mole-hole" onclick="whack(3)">🕳️</div>
+          <div class="mole-hole" onclick="whack(4)">🕳️</div>
+          <div class="mole-hole" onclick="whack(5)">🕳️</div>
+        </div>
+        <button class="action-btn" id="startMoleBtn" onclick="startMoleGame()" style="margin-top: 15px;">Start Whacking!</button>
+      </div>
+
+      <div id="reactionTab" class="game-panel">
+        <p>Click "Start", wait for GREEN, then tap fast!</p>
+        <div class="game-box">
+          <div id="reactTarget" class="reaction-target" onclick="triggerReactClick()">Click to Start</div>
+        </div>
+      </div>
+
+      <div id="ballTab" class="game-panel">
+        <p>Think of a yes/no question and click the ball:</p>
+        <div class="magic-ball" id="magicBall" onclick="askMagicBall()">8</div>
+      </div>
+
+      <div id="bubbleTab" class="game-panel">
+        <p>Tap to pop the bubbles:</p>
+        <div class="bubble-grid" id="bubbleWrap"></div>
+        <button class="action-btn" onclick="resetBubbles()" style="margin-top: 10px;">Reset Wrap</button>
+      </div>
+
+      <div id="soundTab" class="game-panel">
+        <p>Synthesized retro effects:</p>
+        <div class="sound-grid">
+          <button class="sound-btn" onclick="playSound('coin')">🪙 Coin</button>
+          <button class="sound-btn" onclick="playSound('laser')">🔫 Laser</button>
+          <button class="sound-btn" onclick="playSound('jump')">🦘 Jump</button>
+          <button class="sound-btn" onclick="playSound('power')">⚡ Powerup</button>
+          <button class="sound-btn" onclick="playSound('blast')">💣 Boom</button>
+          <button class="sound-btn" onclick="playSound('win')">🎺 Fanfare</button>
+        </div>
+      </div>
+
+      <div style="margin-top: 20px;">
+        <button class="nav-footer-btn" onclick="goToPage('landingPage')">← Back to Home</button>
+        <button class="action-btn" onclick="goToPage('victoryPage')" style="margin-left: 10px;">🏁 Finish Run</button>
+      </div>
+    </div>
+
+    <div id="victoryPage" class="page">
+      <div class="victory-badge">🏆</div>
+      <h1 style="color: #ffe600; font-size: 2.6rem; margin-bottom: 8px;">Run Complete!</h1>
+      <p style="color: #b0bec5; font-size: 1.1rem;">You conquered The Perfect Day Arcade!</p>
+
+      <div class="stats-card">
+        <div class="stats-row">
+          <span>✊ RPS Wins:</span>
+          <span style="color: #00f0ff; font-weight: bold;" id="statRps">0</span>
+        </div>
+        <div class="stats-row">
+          <span>⚡ Best Math Score:</span>
+          <span style="color: #00f0ff; font-weight: bold;" id="statMath">0</span>
+        </div>
+        <div class="stats-row">
+          <span>🧠 Memory High Level:</span>
+          <span style="color: #00f0ff; font-weight: bold;" id="statSimon">0</span>
+        </div>
+        <div class="stats-row">
+          <span>🐹 Best Mole Whacks:</span>
+          <span style="color: #00f0ff; font-weight: bold;" id="statMole">0</span>
+        </div>
+      </div>
+
+      <button class="start-btn" onclick="goToPage('arcadePage')">🔄 Play Again</button>
+      <div style="margin-top: 15px;">
+        <button class="nav-footer-btn" onclick="goToPage('landingPage')">🏠 Back to Start Screen</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function goToPage(pageId) {
+      playSound('power');
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById(pageId).classList.add('active');
+
+      if (pageId === 'victoryPage') {
+        playSound('win');
+        updateStats();
+      }
+    }
+
+    function switchTab(e, tabId) {
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.querySelectorAll('.game-panel').forEach(panel => panel.classList.remove('active'));
+      e.target.classList.add('active');
+      document.getElementById(tabId).classList.add('active');
+    }
+
+    // Audio Synthesizer
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    function playSound(type) {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      const now = audioCtx.currentTime;
+
+      if (type === 'coin') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(987, now);
+        osc.frequency.setValueAtTime(1318, now + 0.08);
+        gain.gain.setValueAtTime(0.3, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+        osc.start(now);
+        osc.stop(now + 0.35);
+      } else if (type === 'laser') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(880, now);
+        osc.frequency.exponentialRampToValueAtTime(110, now + 0.15);
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+        osc.start(now);
+        osc.stop(now + 0.15);
+      } else if (type === 'jump') {
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(150, now);
+        osc.frequency.exponentialRampToValueAtTime(450, now + 0.12);
+        gain.gain.setValueAtTime(0.15, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+        osc.start(now);
+        osc.stop(now + 0.15);
+      } else if (type === 'power') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(260, now);
+        osc.frequency.setValueAtTime(330, now + 0.08);
+        osc.frequency.setValueAtTime(523, now + 0.16);
+        gain.gain.setValueAtTime(0.3, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+        osc.start(now);
+        osc.stop(now + 0.35);
+      } else if (type === 'blast') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(120, now);
+        osc.frequency.exponentialRampToValueAtTime(30, now + 0.3);
+        gain.gain.setValueAtTime(0.4, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+        osc.start(now);
+        osc.stop(now + 0.3);
+      } else if (type === 'win') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(523, now);
+        osc.frequency.setValueAtTime(659, now + 0.1);
+        osc.frequency.setValueAtTime(783, now + 0.2);
+        osc.frequency.setValueAtTime(1046, now + 0.3);
+        gain.gain.setValueAtTime(0.25, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.6);
+        osc.start(now);
+        osc.stop(now + 0.6);
+      } else if (type === 'pop') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(600, now);
+        osc.frequency.exponentialRampToValueAtTime(120, now + 0.05);
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.05);
+        osc.start(now);
+        osc.stop(now + 0.05);
+      } else if (type === 'simonTone') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(440, now);
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
+        osc.start(now);
+        osc.stop(now + 0.2);
+      }
+    }
+
+    // High Scores / Stats Tracker
+    let bestRpsWins = 0, bestMathScore = 0, bestSimonLevel = 0, bestMoleScore = 0;
+
+    function updateStats() {
+      document.getElementById('statRps').textContent = bestRpsWins;
+      document.getElementById('statMath').textContent = bestMathScore;
+      document.getElementById('statSimon').textContent = bestSimonLevel;
+      document.getElementById('statMole').textContent = bestMoleScore;
+    }
+
+    // Rock Paper Scissors
+    let rpsWins = 0, rpsLosses = 0, rpsTies = 0;
+    function playRPS(userChoice) {
+      const choices = ['rock', 'paper', 'scissors'];
+      const emojis = { rock: '🪨', paper: '📄', scissors: '✂️' };
+      const botChoice = choices[Math.floor(Math.random() * 3)];
+      const status = document.getElementById('rpsStatus');
+
+      if (userChoice === botChoice) {
+        rpsTies++;
+        status.textContent = `Tie! Both chose ${emojis[userChoice]}`;
+        playSound('jump');
+      } else if (
+        (userChoice === 'rock' && botChoice === 'scissors') ||
+        (userChoice === 'paper' && botChoice === 'rock') ||
+        (userChoice === 'scissors' && botChoice === 'paper')
+      ) {
+        rpsWins++;
+        if (rpsWins > bestRpsWins) bestRpsWins = rpsWins;
+        status.textContent = `You Win! ${emojis[userChoice]} beats ${emojis[botChoice]}`;
+        playSound('win');
+      } else {
+        rpsLosses++;
+        status.textContent = `Bot Wins! ${emojis[botChoice]} beats ${emojis[userChoice]}`;
+        playSound('blast');
+      }
+      document.getElementById('rpsScore').textContent = `Wins: ${rpsWins} | Losses: ${rpsLosses} | Ties: ${rpsTies}`;
+    }
+
+    // Math Speed Duel
+    let mathScore = 0, mathTime = 15, mathInterval = null, currentAnswer = 0;
+
+    function startMathGame() {
+      mathScore = 0;
+      mathTime = 15;
+      document.getElementById('startMathBtn').style.display = 'none';
+      document.getElementById('mathOpts').style.display = 'grid';
+      document.getElementById('mathStatus').textContent = `Score: ${mathScore} | Time: ${mathTime}s`;
+      nextMathProblem();
+
+      mathInterval = setInterval(() => {
+        mathTime--;
+        document.getElementById('mathStatus').textContent = `Score: ${mathScore} | Time: ${mathTime}s`;
+        if (mathTime <= 0) {
+          clearInterval(mathInterval);
+          if (mathScore > bestMathScore) bestMathScore = mathScore;
+          document.getElementById('mathOpts').style.display = 'none';
+          document.getElementById('mathProblem').textContent = `Time Up! Score: ${mathScore}`;
+          document.getElementById('startMathBtn').style.display = 'inline-block';
+          document.getElementById('startMathBtn').textContent = 'Play Again';
+          playSound('win');
+        }
+      }, 1000);
+    }
+
+    function nextMathProblem() {
+      const a = Math.floor(Math.random() * 12) + 2;
+      const b = Math.floor(Math.random() * 12) + 2;
+      const op = Math.random() > 0.5 ? '+' : '×';
+      currentAnswer = op === '+' ? a + b : a * b;
+      document.getElementById('mathProblem').textContent = `${a} ${op} ${b} = ?`;
+
+      const options = [currentAnswer];
+      while (options.length < 4) {
+        const offset = (Math.floor(Math.random() * 7) + 1) * (Math.random() > 0.5 ? 1 : -1);
+        const wrong = currentAnswer + offset;
+        if (wrong > 0 && !options.includes(wrong)) options.push(wrong);
+      }
+      options.sort(() => Math.random() - 0.5);
+
+      const optsContainer = document.getElementById('mathOpts');
+      optsContainer.innerHTML = '';
+      options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'math-opt-btn';
+        btn.textContent = opt;
+        btn.onclick = () => {
+          if (opt === currentAnswer) {
+            mathScore++;
+            playSound('coin');
+          } else {
+            playSound('blast');
+          }
+          document.getElementById('mathStatus').textContent = `Score: ${mathScore} | Time: ${mathTime}s`;
+          nextMathProblem();
+        };
+        optsContainer.appendChild(btn);
+      });
+    }
+
+    // Simon Memory Game
+    let simonSeq = [], userSeq = [], simonLevel = 0, acceptingInput = false;
+
+    function startSimonGame() {
+      simonSeq = [];
+      userSeq = [];
+      simonLevel = 0;
+      document.getElementById('startSimonBtn').style.display = 'none';
+      nextSimonRound();
+    }
+
+    function nextSimonRound() {
+      userSeq = [];
+      simonLevel++;
+      if (simonLevel > bestSimonLevel) bestSimonLevel = simonLevel;
+      document.getElementById('simonStatus').textContent = `Round: ${simonLevel}`;
+      simonSeq.push(Math.floor(Math.random() * 4));
+      playSimonSequence();
+    }
+
+    function playSimonSequence() {
+      acceptingInput = false;
+      let i = 0;
+      const interval = setInterval(() => {
+        flashPad(simonSeq[i]);
+        i++;
+        if (i >= simonSeq.length) {
+          clearInterval(interval);
+          acceptingInput = true;
+        }
+      }, 600);
+    }
+
+    function flashPad(idx) {
+      const pad = document.getElementById(`pad-${idx}`);
+      pad.classList.add('active');
+      playSound('simonTone');
+      setTimeout(() => pad.classList.remove('active'), 300);
+    }
+
+    function handleSimonClick(idx) {
+      if (!acceptingInput) return;
+      flashPad(idx);
+      userSeq.push(idx);
+
+      const currStep = userSeq.length - 1;
+      if (userSeq[currStep] !== simonSeq[currStep]) {
+        playSound('blast');
+        document.getElementById('simonStatus').textContent = `❌ Game Over! Reached Round: ${simonLevel}`;
+        acceptingInput = false;
+        document.getElementById('startSimonBtn').style.display = 'inline-block';
+        document.getElementById('startSimonBtn').textContent = 'Try Again';
+        return;
+      }
+
+      if (userSeq.length === simonSeq.length) {
+        playSound('coin');
+        acceptingInput = false;
+        setTimeout(nextSimonRound, 800);
+      }
+    }
+
+    // Whack-A-Mole
+    let moleScore = 0, moleTime = 10, moleActiveIndex = -1, moleTimerId = null, moleLoopId = null;
+
+    function startMoleGame() {
+      moleScore = 0;
+      moleTime = 10;
+      document.getElementById('startMoleBtn').style.display = 'none';
+      document.getElementById('moleStatus').textContent = `Score: ${moleScore} | Time: ${moleTime}s`;
+      moleLoopId = setInterval(popMole, 700);
+      moleTimerId = setInterval(() => {
+        moleTime--;
+        document.getElementById('moleStatus').textContent = `Score: ${moleScore} | Time: ${moleTime}s`;
+        if (moleTime <= 0) {
+          clearInterval(moleTimerId);
+          clearInterval(moleLoopId);
+          if (moleScore > bestMoleScore) bestMoleScore = moleScore;
+          clearHoles();
+          playSound('win');
+          document.getElementById('moleStatus').textContent = `🎉 Game Over! Final Score: ${moleScore}`;
+          document.getElementById('startMoleBtn').style.display = 'inline-block';
+          document.getElementById('startMoleBtn').textContent = 'Play Again';
+        }
+      }, 1000);
+    }
+
+    function popMole() {
+      clearHoles();
+      moleActiveIndex = Math.floor(Math.random() * 6);
+      document.querySelectorAll('.mole-hole')[moleActiveIndex].textContent = '🐹';
+    }
+
+    function clearHoles() {
+      document.querySelectorAll('.mole-hole').forEach(h => h.textContent = '🕳️');
+      moleActiveIndex = -1;
+    }
+
+    function whack(index) {
+      if (index === moleActiveIndex && moleTime > 0) {
+        moleScore++;
+        playSound('coin');
+        clearHoles();
+        document.getElementById('moleStatus').textContent = `Score: ${moleScore} | Time: ${moleTime}s`;
+      }
+    }
+
+    // Reaction Game
+    let reactState = 'idle', reactTimeout = null, startTime = 0;
+    const target = document.getElementById('reactTarget');
+
+    function triggerReactClick() {
+      if (reactState === 'idle') {
+        reactState = 'waiting';
+        target.style.background = '#e65100';
+        target.textContent = 'Wait for GREEN...';
+        const delay = Math.floor(Math.random() * 3000) + 1500;
+        reactTimeout = setTimeout(() => {
+          reactState = 'ready';
+          target.style.background = '#2e7d32';
+          target.textContent = 'CLICK NOW!';
+          startTime = Date.now();
+        }, delay);
+      } else if (reactState === 'waiting') {
+        clearTimeout(reactTimeout);
+        reactState = 'idle';
+        target.style.background = '#d32f2f';
+        target.textContent = 'Too early! Click to try again.';
+      } else if (reactState === 'ready') {
+        const elapsed = Date.now() - startTime;
+        reactState = 'idle';
+        target.style.background = '#0288d1';
+        target.textContent = `⚡ ${elapsed} ms! Click to replay.`;
+        playSound('win');
+      }
+    }
+
+    // Magic 8-Ball
+    const ballAnswers = ["Yes definitely", "Ask again later", "No way", "Signs point to yes", "Doubtful", "Absolutely!"];
+    function askMagicBall() {
+      const ball = document.getElementById('magicBall');
+      ball.textContent = "🔮";
+      playSound('laser');
+      setTimeout(() => {
+        ball.textContent = ballAnswers[Math.floor(Math.random() * ballAnswers.length)];
+        playSound('coin');
+      }, 400);
+    }
+
+    // Bubble Wrap
+    function initBubbles() {
+      const wrap = document.getElementById('bubbleWrap');
+      wrap.innerHTML = '';
+      for (let i = 0; i < 18; i++) {
+        const bubble = document.createElement('div');
+        bubble.className = 'bubble';
+        bubble.onclick = function() {
+          if (!this.classList.contains('popped')) {
+            this.classList.add('popped');
+            playSound('pop');
+          }
+        };
+        wrap.appendChild(bubble);
+      }
+    }
+    function resetBubbles() {
+      initBubbles();
+      playSound('power');
+    }
+    initBubbles();
+  </script>
+</body>
+</html>
